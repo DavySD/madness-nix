@@ -8,29 +8,35 @@
     [ (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
-  boot.initrd.availableKernelModules = [ "ahci" "xhci_pci" "nvme" "usb_storage" "sd_mod" ];
-  boot.initrd.kernelModules = [ ];
+  boot.initrd.availableKernelModules = [ "xhci_pci" "ehci_pci" "ahci" "nvme" "usb_storage" "usbhid" "sd_mod" ];
+  boot.initrd.kernelModules = [ "dm-snapshot" ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
+  boot.supportedFilesystems = [ "zfs" ];
+  
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/55472fec-df95-444a-9576-3ccf980a6581";
+    { device = "/dev/mapper/vg--ssd-gentoo";
       fsType = "btrfs";
+      options = [ "compress=zstd:10" "autodefrag"];
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/8950-4ADB";
+    { device = "/dev/disk/by-uuid/4CF5-8DCB";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
 
-  swapDevices = [{
-    device = "/var/lib/swapfile";
-    size = 4*1024;}
-  { device = "/dev/nvme0n1p3"; }
-  ];
+  swapDevices =
+    [ { device = "/dev/mapper/vg--ssd-swap"; }
+    ];
 
-  boot.resumeDevice = "/dev/nvme0n1p3";
+  # fileSystems."/home" = {
+    # device = "zhome/zhome";
+    # fsType = "zfs";
+    # options = [ "zfsutil" ];
+  # };
+
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }

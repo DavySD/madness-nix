@@ -1,6 +1,0 @@
-{config, ...}:
-{
-  powerManagement = {
-    cpuFreqGovernor = "schedutil";
-  };
-}
