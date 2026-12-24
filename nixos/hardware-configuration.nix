@@ -18,11 +18,11 @@
   fileSystems."/" =
     { device = "/dev/mapper/vg--ssd-gentoo";
       fsType = "btrfs";
-      options = [ "compress=zstd:10" "autodefrag"];
+      options = [ "compress=zstd:10" ];
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/4CF5-8DCB";
+    { device = "/dev/disk/by-uuid/7294-03E6";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
@@ -31,11 +31,19 @@
     [ { device = "/dev/mapper/vg--ssd-swap"; }
     ];
 
-  # fileSystems."/home" = {
-    # device = "zhome/zhome";
-    # fsType = "zfs";
-    # options = [ "zfsutil" ];
-  # };
+  systemd.mounts = [
+   {
+     description = "Mount /home/deive/.config";
+      what = "/dev/disk/by-uuid/c69abde6-e051-4c3d-987f-dc332763b5b5";
+      where = "/home/deive/.config";
+      type = "ext4";
+      options = "rw,relatime";
+      unitConfig = {
+        RequiresMountsFor = "/home";
+        After = [ "zfs-mount.service" ];
+      };
+   }
+  ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
